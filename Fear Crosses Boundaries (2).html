@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fear Crosses Boundaries</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Source+Serif+4:wght@400;600&display=swap">
+<style>
+:root{--navy:#0b1a33;--navy2:#13294d;--ink:#f4f7fb;--mute:#9fb0cc;--teal:#27d3c3;--orange:#ff8a3d;--dot:#2a3f66;
+box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;background:var(--navy);color:var(--ink);font:20px/1.55 "Source Serif 4",Georgia,serif}
+h1,h2,.big,button,.lbl{font-family:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif}
+.wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:2rem;max-width:1200px;margin:0 auto;padding:0 1.5rem}
+#stage{position:sticky;top:0;height:100vh;height:100dvh;display:flex;align-items:center;justify-content:center}
+#viz{display:flex;flex-wrap:wrap;gap:2.2rem 2.6rem;justify-content:center;align-items:flex-end;width:100%}
+.grp{text-align:center}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:var(--g,7px);width:var(--w,330px);margin:0 auto}
+.d{aspect-ratio:1;border-radius:50%;background:var(--dot);transition:background .35s,transform .35s}
+.d.on{background:var(--orange);transform:scale(1.08)}
+.d.on.t{background:var(--teal)}
+.lbl{margin-top:.7rem;font-size:.95rem;color:var(--mute);line-height:1.25}
+.lbl b{display:block;font-size:2rem;color:var(--ink);font-weight:800}
+.bars{width:min(460px,100%)}
+.bar{margin:1.4rem 0}
+.bar span{display:block;font-family:"Bricolage Grotesque",sans-serif;color:var(--mute);font-size:1rem;margin-bottom:.3rem}
+.track{position:relative;height:38px;background:var(--navy2);border-radius:6px}
+.fill{height:100%;border-radius:6px;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;justify-content:flex-end;padding-right:10px;font:800 1.1rem "Bricolage Grotesque",sans-serif;color:var(--navy)}
+.ref{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--ink)}
+.note{font-size:.85rem;color:var(--mute);text-align:center;margin-top:1rem}
+.steps{padding-bottom:20vh}
+.step{min-height:100vh;display:flex;align-items:center;opacity:.35;transition:opacity .4s}
+.step.act{opacity:1}
+.card{max-width:30rem}
+h1{font-size:clamp(2.6rem,6vw,4.6rem);line-height:.98;margin:0 0 1rem;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.7rem,3vw,2.3rem);line-height:1.08;margin:0 0 .8rem;font-weight:800}
+.sub{color:var(--teal);font:500 1.25rem/1.3 "Bricolage Grotesque",sans-serif}
+.big{font-size:3.4rem;font-weight:800;color:var(--orange);line-height:1}
+p{margin:.6rem 0}
+.hint{color:var(--mute);font-size:.9rem}
+.tg{display:flex;flex-direction:column;gap:.6rem;margin-top:1rem}
+button{cursor:pointer;text-align:left;font-size:1.05rem;font-weight:500;color:var(--ink);background:var(--navy2);border:2px solid var(--dot);border-radius:10px;padding:.75rem 1rem;transition:border-color .2s,background .2s}
+button[aria-pressed=true]{border-color:var(--teal);background:#0f3a4a}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+footer{max-width:46rem;margin:0 auto;padding:4rem 1.5rem 5rem;font-size:.9rem;color:var(--mute);border-top:1px solid var(--dot)}
+footer h2{font-size:1.2rem;color:var(--ink)}
+footer li{margin:.5rem 0}
+@media(max-width:820px){
+ body{font-size:18px}
+ .wrap{display:block;padding:0 1rem}
+ #stage{height:46vh;height:46dvh;background:var(--navy);z-index:2;padding-top:.5rem}
+ .grid{--w:min(180px,36vw);--g:4px}
+ #viz{gap:.8rem 1.2rem}
+ .lbl b{font-size:1.3rem}.lbl{font-size:.75rem}
+ .step{min-height:70vh}
+ .card{background:rgba(11,26,51,.92);padding:.5rem 0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.hy{border-left:4px solid var(--teal);padding:.2rem 0 .2rem 1rem;margin:.9rem 0}.hy.n{border-color:var(--orange)}
+.hy b{font:800 .95rem "Bricolage Grotesque",sans-serif;color:var(--teal)}.hy.n b{color:var(--orange)}
+ul.t{padding-left:1.1rem;margin:.4rem 0}ul.t li{margin:.25rem 0}
+.k{font:800 1.05rem "Bricolage Grotesque",sans-serif;color:var(--teal);margin:1rem 0 .2rem}
+.nums{display:flex;gap:1.2rem;flex-wrap:wrap;margin:.8rem 0}.nums div{font-size:.85rem;color:var(--mute);max-width:9rem;line-height:1.25}.nums .big{font-size:2.4rem;display:block}
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin:.6rem 0}th,td{text-align:left;padding:.3rem .5rem;border-bottom:1px solid var(--dot)}th{color:var(--mute);font-weight:500}
+.flow{display:flex;flex-direction:column;align-items:center;gap:.5rem;width:min(380px,90%)}
+.flow div{width:100%;text-align:center;background:var(--navy2);border:2px solid var(--teal);border-radius:10px;padding:.9rem;font:500 1.1rem "Bricolage Grotesque",sans-serif}
+.flow i{color:var(--orange);font-style:normal;font-size:1.4rem}
+.quote{font:500 1.35rem/1.3 "Bricolage Grotesque",sans-serif;color:var(--teal);margin:1rem 0}
+svg text{font-family:"Bricolage Grotesque",sans-serif}
+.card{font-size:.92em}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div id="stage" aria-live="polite"><div id="viz"></div></div>
+ <div class="steps">
+  <section class="step" data-s="0"><div class="card">
+   <p class="hint">Social research · ENVIPE 2026</p>
+   <h1>Fear crosses boundaries</h1>
+   <p class="sub">From street insecurity to children’s digital protection</p>
+   <h2>Does fear outside the internet shape how we protect children online?</h2>
+   <p>Azul Curiel<br>Samanta Márquez<br>Valeria Botello</p>
+   <p class="hint">Scroll, swipe, or use the arrow keys.</p>
+  </div></section>
+  <section class="step" data-s="1"><div class="card">
+   <h2>What are we trying to find out?</h2>
+   <div class="k">Research question</div>
+   <p>Which concern is more strongly associated with adults’ supervision of minors’ social media use: perceived crime near schools or concern about internet crimes?</p>
+   <div class="hy"><b>Research hypothesis (H1)</b><br>Perceived crime near schools has a stronger association with digital supervision than concern about internet crimes.</div>
+   <div class="hy n"><b>Null hypothesis (H0)</b><br>The association with perceived crime near schools is not stronger than the association with concern about internet crimes.</div>
+  </div></section>
+  <section class="step" data-s="2"><div class="card">
+   <h2>Where does our evidence come from?</h2>
+   <div class="k">Previous research</div>
+   <ul class="t"><li>Bartau Rojas et al. (2020): studied parental mediation of children’s internet use.</li><li>Sada Garibay and Lapierre (2024): examined risk perception and parental use of digital restrictions in Mexico.</li></ul>
+   <div class="k">Our data</div>
+   <ul class="t"><li>Source: ENVIPE 2026, INEGI.</li><li>National survey of people aged 18 and older.</li><li>National sample design: 102,032 households.</li><li>Our cleaned dataset: 40,931 records.</li></ul>
+  </div></section>
+  <section class="step" data-s="3"><div class="card">
+   <h2>How did we study the relationship?</h2>
+   <div class="k">Outcome variable</div><p>Digital supervision: whether an adult supervises, limits, or prohibits minors’ social media use.</p>
+   <div class="k">Main explanatory variables</div><ul class="t"><li>Perceived crime around schools.</li><li>Concern about crimes committed through the internet.</li></ul>
+   <div class="k">Control variables</div><p>Age, sex, and territorial domain.</p>
+   <div class="k">Method</div><ul class="t"><li>Weighted descriptive percentages.</li><li>Group comparisons.</li><li>Weighted logistic regression.</li><li>Regression sample: 38,811 complete cases.</li></ul>
+  </div></section>
+  <section class="step" data-s="4"><div class="card">
+   <h2>What do the data show?</h2>
+   <div class="nums"><div><span class="big">43.6%</span>Reported digital supervision</div><div><span class="big" style="color:var(--teal)">27.8%</span>Perceived crime near schools</div><div><span class="big">9.1%</span>Mentioned internet crimes as a main concern</div></div>
+   <p class="hint">Weighted percentages among valid responses in the cleaned dataset.</p>
+  </div></section>
+  <section class="step" data-s="5"><div class="card">
+   <h2>Which concern shows the stronger difference?</h2>
+   <table><tr><th>Concern</th><th>No</th><th>Yes</th></tr><tr><td>Perceived crime near schools</td><td>38.8%</td><td>56.6%</td></tr><tr><td>Concern about internet crimes</td><td>43.0%</td><td>50.1%</td></tr></table>
+   <div class="nums"><div><span class="big">17.78 pp</span>Difference for perceived crime near schools</div><div><span class="big" style="color:var(--teal)">7.13 pp</span>Difference for concern about internet crimes</div></div>
+   <p>The descriptive difference is larger for perceived crime near schools.</p>
+  </div></section>
+  <section class="step" data-s="6"><div class="card">
+   <h2>What happens when we consider both concerns?</h2>
+   <table><tr><th>Combined conditions</th><th>Digital supervision</th></tr><tr><td>Neither concern</td><td>38.3%</td></tr><tr><td>Internet concern only</td><td>44.7%</td></tr><tr><td>School crime perception only</td><td>55.9%</td></tr><tr><td>Both concerns</td><td>62.9%</td></tr></table>
+  </div></section>
+  <section class="step" data-s="7"><div class="card">
+   <h2>Try it yourself.</h2>
+   <p>Switch the concerns on and watch the 100 adults change.</p>
+   <div class="tg"><button id="bS" aria-pressed="false">Perceives crime near schools</button><button id="bI" aria-pressed="false">Concerned about internet crimes</button></div>
+  </div></section>
+  <section class="step" data-s="8"><div class="card">
+   <h2>Regression results</h2>
+   <table><tr><th>Predictor</th><th>Odds ratio</th></tr><tr><td>Perceived crime near schools</td><td><b>1.983</b></td></tr><tr><td>Internet crime concern</td><td><b>1.288</b></td></tr></table>
+   <p>Both concerns are positively associated with digital supervision, with a larger estimated association for perceived crime near schools.</p>
+  </div></section>
+  <section class="step" data-s="9"><div class="card">
+   <h2>What can we conclude?</h2>
+   <div class="k">Our main finding</div><p>Perceived crime near schools shows a stronger observed association with adults’ digital supervision of minors than concern about internet crimes.</p>
+   <div class="k">Limitations</div>
+   <ul class="t"><li>The study is observational and cross-sectional.</li><li>The variables measure reported perceptions and practices.</li><li>The cleaned dataset excludes some “Not applicable” records.</li><li>The regression does not adjust variance estimates for the survey’s strata and primary sampling units.</li></ul>
+   <div class="quote">Digital protection may be connected not only to online risks, but also to how people perceive insecurity in their everyday surroundings.</div>
+  </div></section>
+ </div>
+</div>
+<footer>
+ <h2>References</h2>
+ <ul>
+  <li>INEGI (2026). <i>National Survey of Victimization and Public Security Perception (ENVIPE 2026).</i></li>
+  <li>Bartau Rojas, I., Aierbe Barandiaran, A., &amp; Oregui Gonzalez, E. (2020). <i>Mediación parental del uso de Internet desde una perspectiva de género.</i> Revista Electrónica de Investigación Educativa, 22, e02.</li>
+  <li>Sada Garibay, C., &amp; Lapierre, M. A. (2024). <i>From Risk Perception to the Use of Technical Restrictions of SVoD Services in Mexico.</i> Journal of Broadcasting &amp; Electronic Media, 68(1), 21–42.</li>
+ </ul>
+ <p>Charts are drawn with Observable Plot from the results of the ObservableHQ analysis.</p>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.16/dist/plot.umd.min.js"></script>
+<script>
+const viz=document.getElementById('viz');
+const COMBO={'00':38.3,'01':44.7,'10':55.9,'11':62.9};
+const NAMES=['Neither concern','Internet concern only','School crime only','Both concerns'];
+const S={background:'transparent',color:'#f4f7fb',fontSize:'14px',fontFamily:'Bricolage Grotesque, sans-serif'};
+let sel={s:0,i:0},cur=0,lastKey='';
+const grp=(label,pct,teal)=>({label,n:pct==null?0:Math.round(pct),pct,teal});
+const pt=g=>g.pct==null?'100':g.pct.toFixed(1)+'%';
+function render(groups,size){
+  const key=JSON.stringify(groups.map(g=>g.label));
+  if(key===lastKey){
+    viz.querySelectorAll('.grp').forEach((el,gi)=>{const g=groups[gi];
+      el.querySelectorAll('.d').forEach((d,i)=>d.classList.toggle('on',i<g.n));
+      el.querySelector('b').textContent=pt(g);});
+    return;
+  }
+  lastKey=key;viz.innerHTML='';
+  groups.forEach(g=>{
+    const el=document.createElement('div');el.className='grp';
+    const gr=document.createElement('div');gr.className='grid';
+    if(size)gr.style.setProperty('--w',size);
+    for(let i=0;i<100;i++){const d=document.createElement('div');d.className='d'+(g.teal?' t':'');d.style.transitionDelay=(i*6)+'ms';gr.appendChild(d);}
+    const l=document.createElement('div');l.className='lbl';l.innerHTML='<b>'+pt(g)+'</b>'+g.label;
+    el.append(gr,l);viz.appendChild(el);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>gr.querySelectorAll('.d').forEach((d,i)=>d.classList.toggle('on',i<g.n))));
+  });
+}
+function flow(name,items){
+  if(lastKey==='flow'+name)return;lastKey='flow'+name;
+  viz.innerHTML='<div class="flow">'+items.map(t=>'<div>'+t+'</div>').join('<i>↓</i>')+'</div>';
+}
+function plot(name,build,cap){
+  if(lastKey==='plot'+name)return;lastKey='plot'+name;
+  if(!window.Plot){viz.innerHTML='<p class="note">The chart library could not load. Check your connection.</p>';return;}
+  const w=Math.min(560,viz.clientWidth||560),box=document.createElement('div');
+  box.style.width='100%';box.append(build(w));
+  const n=document.createElement('div');n.className='note';n.textContent=cap;box.append(n);
+  viz.innerHTML='';viz.append(box);
+}
+const C={o:'#ff8a3d',t:'#27d3c3',w:'#f4f7fb'};
+function show(s){
+  cur=s;
+  if(s===0||s===1)render([grp('adults answering the survey',null)],'min(380px,70vw)');
+  else if(s===2)flow('data',['INEGI · ENVIPE 2026','Cleaned dataset<br><b>40,931 records</b>','ObservableHQ analysis']);
+  else if(s===3)flow('vars',['Outcome<br>Digital supervision','Explanatory<br>School crime · Internet concern','Controls<br>Age · Sex · Territorial domain']);
+  else if(s===4)plot('bar',w=>{const D=[{k:'Digital supervision',v:43.6,c:C.o},{k:'Perceived crime near schools',v:27.8,c:C.t},{k:'Internet crimes as main concern',v:9.1,c:C.w}];
+    return Plot.plot({width:w,height:210,marginLeft:w<420?130:210,style:S,color:{type:'identity'},x:{domain:[0,60],label:'Weighted percentage (%)',grid:true},y:{label:null},
+    marks:[Plot.barX(D,{y:'k',x:'v',fill:'c'}),Plot.text(D,{y:'k',x:'v',text:d=>d.v+'%',dx:6,textAnchor:'start',fill:C.w,fontSize:16})]});},'Overall weighted percentages');
+  else if(s===5)plot('dumb',w=>{const D=[{k:'Perceived crime near schools',no:38.8,yes:56.6},{k:'Concern about internet crimes',no:43.0,yes:50.1}];
+    return Plot.plot({width:w,height:230,marginLeft:w<420?130:210,style:S,x:{domain:[30,65],label:'Digital supervision (%)',grid:true},y:{label:null},
+    marks:[Plot.ruleY(D,{y:'k',x1:'no',x2:'yes',stroke:'#9fb0cc',strokeWidth:3}),Plot.dot(D,{y:'k',x:'no',fill:C.t,r:8}),Plot.dot(D,{y:'k',x:'yes',fill:C.o,r:8}),
+    Plot.text(D,{y:'k',x:'no',text:d=>d.no+'%',dy:-18,fill:C.w}),Plot.text(D,{y:'k',x:'yes',text:d=>d.yes+'%',dy:-18,fill:C.w})]});},'Teal = No · Orange = Yes');
+  else if(s===6)plot('heat',w=>{const D=[{i:'No',s:'No',v:38.3},{i:'Yes',s:'No',v:44.7},{i:'No',s:'Yes',v:55.9},{i:'Yes',s:'Yes',v:62.9}];
+    return Plot.plot({width:w,height:300,marginLeft:70,style:S,color:{type:'linear',domain:[35,65],range:['#1f3f73',C.o]},x:{domain:['No','Yes'],label:'Concern about internet crimes'},y:{domain:['No','Yes'],label:'Perceived crime near schools'},
+    marks:[Plot.cell(D,{x:'i',y:'s',fill:'v',inset:2}),Plot.text(D,{x:'i',y:'s',text:d=>d.v+'%',fill:'#fff',fontSize:22,fontWeight:'bold'})]});},'Digital supervision (%) by combined concerns');
+  else if(s===7){render([grp(NAMES[sel.s*2+sel.i],COMBO[''+sel.s+sel.i])],'min(380px,70vw)');}
+  else if(s===8)plot('or',w=>{const D=[{k:'Perceived crime near schools',v:1.983,c:C.o},{k:'Internet crime concern',v:1.288,c:C.t}];
+    return Plot.plot({width:w,height:200,marginLeft:w<420?120:190,style:S,color:{type:'identity'},x:{domain:[0,2.2],label:'Odds ratio',grid:true},y:{label:null},
+    marks:[Plot.barX(D,{y:'k',x:'v',fill:'c'}),Plot.ruleX([1],{stroke:C.w,strokeWidth:2}),Plot.text(D,{y:'k',x:'v',text:d=>d.v.toFixed(3),dx:6,textAnchor:'start',fill:C.w,fontSize:16})]});},'Weighted logistic regression · White line = 1.0 (no association)');
+  else if(s===9)render([grp('Neither concern',38.3),grp('Both concerns',62.9)],'min(260px,40vw)');
+}
+const steps=[...document.querySelectorAll('.step')];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){steps.forEach(s=>s.classList.remove('act'));e.target.classList.add('act');show(+e.target.dataset.s);}}),{rootMargin:'-45% 0px -45% 0px'});
+steps.forEach(s=>io.observe(s));
+function tog(k,b){sel[k]=sel[k]?0:1;b.setAttribute('aria-pressed',!!sel[k]);show(7);}
+document.getElementById('bS').onclick=e=>tog('s',e.currentTarget);
+document.getElementById('bI').onclick=e=>tog('i',e.currentTarget);
+document.addEventListener('keydown',e=>{
+  const k=e.key,F=['ArrowDown','ArrowRight','PageDown'],B=['ArrowUp','ArrowLeft','PageUp'];
+  if(!F.includes(k)&&!B.includes(k))return;e.preventDefault();
+  steps[Math.max(0,Math.min(steps.length-1,cur+(F.includes(k)?1:-1)))].scrollIntoView({block:'center'});
+});
+show(0);
+</script>
+</body>
+</html>
